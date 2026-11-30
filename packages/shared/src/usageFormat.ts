@@ -121,7 +121,7 @@ export function formatPercent(share: number, digits = 1): string {
   return `${percent.toFixed(digits)}%`;
 }
 
-export function formatDayShort(day: string, locale?: string): string {
+function formatDayShort(day: string, locale?: string): string {
   const [year, month, dayOfMonth] = day.split("-").map((part) => Number(part));
   if (year === undefined || month === undefined || dayOfMonth === undefined) return day;
   const intlLocale = formatLocale(locale);
@@ -150,6 +150,18 @@ export function formatDayShort(day: string, locale?: string): string {
   return `${MONTHS[month - 1] ?? ""} ${dayOfMonth}`;
 }
 
+export function formatChartDay(day: string, days: readonly string[], locale?: string): string {
+  if (days[0]?.slice(0, 4) === days.at(-1)?.slice(0, 4)) return formatDayShort(day, locale);
+  const date = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return day;
+  return dateTimeFormatter(formatLocale(locale), {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(date);
+}
+
 function enumerateDays(sinceDay: string, untilDay: string): readonly string[] {
   const days: string[] = [];
   const start = Date.parse(`${sinceDay}T00:00:00Z`);
@@ -170,7 +182,12 @@ export function usageChartDays(
   firstUsageDay: string | undefined,
 ): readonly string[] {
   const sinceDay =
-    window.sinceDay === ALL_TIME_SINCE_DAY ? (firstUsageDay ?? window.untilDay) : window.sinceDay;
+    window.sinceDay === ALL_TIME_SINCE_DAY
+      ? (firstUsageDay ??
+        new Date(Date.parse(`${window.untilDay}T00:00:00Z`) - 29 * 86_400_000)
+          .toISOString()
+          .slice(0, 10))
+      : window.sinceDay;
   return enumerateDays(sinceDay, window.untilDay);
 }
 

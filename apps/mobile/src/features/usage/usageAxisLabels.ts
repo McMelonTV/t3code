@@ -1,19 +1,12 @@
-import { formatDayShort, formatHourShort } from "@t3tools/shared/usageFormat";
+import { formatChartDay, formatHourShort } from "@t3tools/shared/usageFormat";
 
 import { DEFAULT_LOCALE } from "../../i18n/locales";
 
 const HOUR_MS = 60 * 60 * 1000;
 
 /** Month name in the UI language; English keeps the shared formatter's output. */
-export function usageAxisDayLabel(day: string, locale: string): string {
-  if (locale === DEFAULT_LOCALE) return formatDayShort(day);
-  const [year, month, dayOfMonth] = day.split("-").map((part) => Number(part));
-  if (year === undefined || month === undefined || dayOfMonth === undefined) return day;
-  return new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(Date.UTC(year, month - 1, dayOfMonth));
+export function usageAxisDayLabel(day: string, locale: string, days: readonly string[]): string {
+  return formatChartDay(day, days, locale);
 }
 
 /** Hour in the UI language, with the zone name on a repeated fall-back hour like the shared one. */

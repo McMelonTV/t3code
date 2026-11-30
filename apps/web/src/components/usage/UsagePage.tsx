@@ -46,7 +46,7 @@ import {
   enumerateHourStarts,
   formatCount,
   formatDateTimeShort,
-  formatDayShort,
+  formatChartDay,
   formatPercent,
   formatTokens,
   formatUsd,
@@ -382,8 +382,8 @@ export function UsagePage() {
           end: formatDateTimeShort(shownWindow.untilTime, shownWindow.timeZone, hour12, locale),
         })
       : gt("{start} to {end}", {
-          start: formatDayShort(days[0] ?? shownWindow.untilDay, locale),
-          end: formatDayShort(shownWindow.untilDay, locale),
+          start: formatChartDay(days[0] ?? shownWindow.untilDay, days, locale),
+          end: formatChartDay(shownWindow.untilDay, days, locale),
         });
   const windowOptionLabel = WINDOW_OPTIONS.find((option) => option.days === windowDays)?.label;
   const metricOptionLabel = METRIC_OPTIONS.find((option) => option.value === metric)?.label;
@@ -1073,7 +1073,7 @@ function UsageOverview({
                               hour12,
                               locale,
                             )
-                          : formatDayShort(period.day, locale)}
+                          : formatChartDay(period.day, days, locale)}
                       </td>
                       {activeProviders.map((provider) => (
                         <td

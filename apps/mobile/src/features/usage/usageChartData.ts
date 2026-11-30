@@ -15,19 +15,27 @@ export function buildChartDays(
   days: readonly string[],
   daily: readonly DailyTotals[],
   metric: UsageChartMetric,
+  maxColumns = Number.POSITIVE_INFINITY,
 ): readonly UsageChartDay[] {
   const byDay = new Map(daily.map((totals) => [totals.day, totals]));
-  return days.map((day) => {
-    const totals = byDay.get(day);
+  const daysPerColumn = Math.max(1, Math.ceil(days.length / maxColumns));
+  const columns: UsageChartDay[] = [];
+  for (let index = 0; index < days.length; index += daysPerColumn) {
+    const columnDays = days.slice(index, index + daysPerColumn);
     const values = PROVIDER_ORDER.map((provider) => {
-      const entry = totals?.byProvider.get(provider);
-      const value = entry === undefined ? 0 : metric === "cost" ? entry.costUsd : entry.totalTokens;
+      const value = columnDays.reduce((sum, day) => {
+        const entry = byDay.get(day)?.byProvider.get(provider);
+        return (
+          sum + (entry === undefined ? 0 : metric === "cost" ? entry.costUsd : entry.totalTokens)
+        );
+      }, 0);
       return { provider, value };
     });
-    return {
-      day,
+    columns.push({
+      day: days[index]!,
       values,
       total: values.reduce((sum, entry) => sum + entry.value, 0),
-    };
-  });
+    });
+  }
+  return columns;
 }

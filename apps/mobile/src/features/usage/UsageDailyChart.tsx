@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { useState } from "react";
 
 import type { DailyTotals } from "@t3tools/shared/usageMerge";
 
@@ -14,11 +15,16 @@ export interface UsageDailyChartProps {
 
 export function UsageDailyChart({ days, daily, metric, height }: UsageDailyChartProps) {
   const colors = useProviderColors();
-  const chartDays = buildChartDays(days, daily, metric);
+  const [width, setWidth] = useState(0);
+  const chartDays = buildChartDays(days, daily, metric, Math.max(1, Math.floor(width / 3)));
   const max = chartDays.reduce((peak, day) => Math.max(peak, day.total), 0);
 
   return (
-    <View style={{ height }} className="flex-row items-end gap-px">
+    <View
+      style={{ height }}
+      className="flex-row items-end gap-px"
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
       {/* Use column-reverse: provider values are bottom-first and Hermes lacks toReversed. */}
       {chartDays.map((day) => (
         <View

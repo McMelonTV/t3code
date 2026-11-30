@@ -4,6 +4,7 @@ import type { UsageSource } from "@t3tools/contracts";
 
 import {
   formatDateTimeShort,
+  formatChartDay,
   formatHourShort,
   formatPercent,
   formatTokens,
@@ -194,8 +195,29 @@ describe("all-time usage windows", () => {
       "2026-08-10",
       "2026-08-11",
     ]);
-    expect(usageChartDays(window, undefined)).toEqual(["2026-08-11"]);
+    expect(usageChartDays(window, undefined)).toEqual(
+      usageChartDays(makeWindow(30, now), undefined),
+    );
     expect(usageChartDays(makeWindow(7, now), "2026-08-09")).toHaveLength(7);
+  });
+
+  it("keeps empty all-time charts to 30 calendar days across a year boundary", () => {
+    const window = makeWindow(0, new Date("2026-01-15T12:00:00Z"));
+    const days = usageChartDays(window, undefined);
+    expect(days).toHaveLength(30);
+    expect(days[0]).toBe("2025-12-17");
+    expect(days.at(-1)).toBe("2026-01-15");
+    expect(usageChartDays(window, "2026-01-15")).toEqual(["2026-01-15"]);
+  });
+
+  it.each([
+    { days: ["2026-01-01", "2026-12-31"], label: "Jan 1" },
+    { days: ["2025-12-31", "2026-01-01"], label: "Jan 1, 2026" },
+    { days: ["2024-01-01", "2026-01-01"], label: "Jan 1, 2026" },
+    { days: ["2026-01-01"], label: "Jan 1" },
+    { days: ["2025-12-31", "2026-01-01"], locale: "ja", label: "2026年1月1日" },
+  ])("disambiguates dates across $days", ({ days, label, locale }) => {
+    expect(formatChartDay("2026-01-01", days, locale)).toBe(label);
   });
 });
 

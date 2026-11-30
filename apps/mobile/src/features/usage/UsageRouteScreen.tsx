@@ -80,7 +80,7 @@ const WINDOW_OPTIONS = [
   },
   {
     value: 0,
-    label: msg("All time"),
+    label: msg("All time", { $context: "short label for all available usage history" }),
     accessibilityLabel: msg("All time"),
   },
 ] as const;
@@ -283,14 +283,14 @@ function UsageScreen(props: {
             {wide ? (
               <View className="flex-row items-center gap-3">
                 {showingLimits ? (
-                  <View className="flex-1" />
+                  <View className="flex-[5]" />
                 ) : (
                   <SegmentedControl
                     options={windowOptions}
                     selected={windowDays}
                     onSelect={selectWindow}
                     size="compact"
-                    className="flex-1"
+                    className="flex-[5]"
                   />
                 )}
                 <SegmentedControl
@@ -299,7 +299,7 @@ function UsageScreen(props: {
                   onSelect={setView}
                   size="compact"
                   role="tab"
-                  className="flex-1"
+                  className="flex-[3]"
                 />
               </View>
             ) : (
@@ -523,12 +523,12 @@ function ChartCard(props: {
           <Text className="text-xs text-foreground-tertiary">
             {props.isPast24Hours
               ? usageAxisHourLabel(props.days[0] ?? "", locale, props.timeZone)
-              : usageAxisDayLabel(props.sinceDay, locale)}
+              : usageAxisDayLabel(props.sinceDay, locale, props.days)}
           </Text>
           <Text className="text-xs text-foreground-tertiary">
             {props.isPast24Hours
               ? usageAxisHourLabel(props.days[props.days.length - 1] ?? "", locale, props.timeZone)
-              : usageAxisDayLabel(props.untilDay, locale)}
+              : usageAxisDayLabel(props.untilDay, locale, props.days)}
           </Text>
         </View>
         <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">

@@ -65,6 +65,9 @@ describe("buildChart", () => {
 
     expect(tokens.scale.ticks).toEqual([0, 1, 2]);
     expect(cost.scale.ticks).toEqual([0, 0.5, 1, 1.5, 2]);
+    expect(tokens.paths[0]?.line).toContain("M0.00,8.00");
+    expect(tokens.paths[0]?.line).toContain("960.00,8.00");
+    expect(tokens.paths[0]?.area).toContain("L960,260 L0,260 Z");
   });
 
   it("keeps cost ticks on whole cents so labels stay distinct", () => {
