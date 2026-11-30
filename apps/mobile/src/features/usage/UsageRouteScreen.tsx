@@ -15,13 +15,13 @@ import {
   type MergedUsage,
 } from "@t3tools/shared/usageMerge";
 import {
-  enumerateDays,
   enumerateHourStarts,
   formatCount,
   formatPercent,
   formatTokens,
   formatUsd,
   makeWindow,
+  usageChartDays,
 } from "@t3tools/shared/usageFormat";
 import { formatUsageContractMismatch, usageSourceMessages } from "@t3tools/shared/usageFormatCopy";
 import { msg, T, useGT, useLocale, useMessages, Var } from "gt-react-native";
@@ -77,6 +77,11 @@ const WINDOW_OPTIONS = [
     value: 90,
     label: msg("90d", { $context: "short label for the past 90 days" }),
     accessibilityLabel: msg("Past 90 days"),
+  },
+  {
+    value: 0,
+    label: msg("All time"),
+    accessibilityLabel: msg("All time"),
   },
 ] as const;
 
@@ -155,7 +160,7 @@ function UsageScreen(props: {
     })),
   );
 
-  const days = enumerateDays(window.sinceDay, window.untilDay);
+  const days = usageChartDays(window, merged.daily[0]?.day);
   const chartDays =
     isPast24Hours && window.sinceTime !== undefined && window.untilTime !== undefined
       ? enumerateHourStarts(window.sinceTime, window.untilTime)
@@ -211,7 +216,7 @@ function UsageScreen(props: {
     days: chartDays,
     daily: chartTotals,
     metric,
-    sinceDay: window.sinceDay,
+    sinceDay: days[0] ?? window.untilDay,
     untilDay: window.untilDay,
     isPast24Hours,
     timeZone: window.timeZone,

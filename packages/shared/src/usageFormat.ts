@@ -150,7 +150,7 @@ export function formatDayShort(day: string, locale?: string): string {
   return `${MONTHS[month - 1] ?? ""} ${dayOfMonth}`;
 }
 
-export function enumerateDays(sinceDay: string, untilDay: string): readonly string[] {
+function enumerateDays(sinceDay: string, untilDay: string): readonly string[] {
   const days: string[] = [];
   const start = Date.parse(`${sinceDay}T00:00:00Z`);
   const end = Date.parse(`${untilDay}T00:00:00Z`);
@@ -163,6 +163,16 @@ export function enumerateDays(sinceDay: string, untilDay: string): readonly stri
 }
 
 const HOUR_MS = 60 * 60 * 1000;
+const ALL_TIME_SINCE_DAY = "1970-01-01";
+
+export function usageChartDays(
+  window: UsageSummaryInput,
+  firstUsageDay: string | undefined,
+): readonly string[] {
+  const sinceDay =
+    window.sinceDay === ALL_TIME_SINCE_DAY ? (firstUsageDay ?? window.untilDay) : window.sinceDay;
+  return enumerateDays(sinceDay, window.untilDay);
+}
 
 const dateTimeFormatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -293,6 +303,7 @@ export function formatRelativeHourShort(
   return formatDateTimeShort(hourStart, timeZone, hour12, locale);
 }
 
+/** Zero days requests all available history. */
 export function makeWindow(
   days: number,
   now = new Date(),
@@ -317,6 +328,14 @@ export function makeWindow(
     });
   }
   const untilDay = format.format(now);
+  if (days === 0) {
+    return {
+      sinceDay: UsageDay.make(ALL_TIME_SINCE_DAY),
+      untilDay: UsageDay.make(untilDay),
+      timeZone,
+      resolution: "day",
+    };
+  }
   if (resolution === "hour") {
     const untilTimeMs = Math.floor(now.getTime() / 60_000) * 60_000;
     const sinceTimeMs = untilTimeMs - 24 * HOUR_MS;

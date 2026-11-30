@@ -8,6 +8,7 @@ import {
   formatPercent,
   formatTokens,
   makeWindow,
+  usageChartDays,
   usageSourceMessages,
 } from "./usageFormat.ts";
 import { usageSourceMessages as localizedUsageSourceMessages } from "./usageFormatCopy.ts";
@@ -175,6 +176,26 @@ describe("usage source messages", () => {
       ]),
     ).toEqual([]);
     expect(usageSourceMessages([])).toEqual([]);
+  });
+});
+
+describe("all-time usage windows", () => {
+  it("includes old records while charting only the available history", () => {
+    const now = new Date("2026-08-11T12:37:42.123Z");
+    const window = makeWindow(0, now);
+
+    expect(window.sinceDay).toBe("1970-01-01");
+    expect(window.untilDay).toBe(makeWindow(30, now).untilDay);
+    expect(window.resolution).toBe("day");
+    expect(window.sinceTime).toBeUndefined();
+    expect(window.untilTime).toBeUndefined();
+    expect(usageChartDays(window, "2026-08-09")).toEqual([
+      "2026-08-09",
+      "2026-08-10",
+      "2026-08-11",
+    ]);
+    expect(usageChartDays(window, undefined)).toEqual(["2026-08-11"]);
+    expect(usageChartDays(makeWindow(7, now), "2026-08-09")).toHaveLength(7);
   });
 });
 
